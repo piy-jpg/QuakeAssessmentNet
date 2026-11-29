@@ -1,0 +1,41 @@
+{
+  "accuracy": 0.9249,
+  "precision": 0.8083,
+  "recall": 0.6223,
+  "f1": 0.7032,
+  "macro_f1": 0.8301,
+  "weighted_f1": 0.9207,
+  "roc_auc": 0.9034,
+  "pr_auc": 0.7855,
+  "confusion_matrix": [
+    [
+      6930,
+      175
+    ],
+    [
+      448,
+      738
+    ]
+  ],
+  "true_negatives": 6930,
+  "false_positives": 175,
+  "false_negatives": 448,
+  "true_positives": 738,
+  "total_samples": 8291,
+  "inference_time_sec": 47.737,
+  "latency_ms_per_image": 5.76,
+  "class_wise": {
+    "uncracked": {
+      "precision": 0.9393,
+      "recall": 0.9754,
+      "f1": 0.957,
+      "support": 7105
+    },
+    "cracked": {
+      "precision": 0.8083,
+      "recall": 0.6223,
+      "f1": 0.7032,
+      "support": 1186
+    }
+  }
+}

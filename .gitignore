@@ -1,0 +1,51 @@
+# Python & Virtualenv
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+env/
+venv/
+ENV/
+.pytest_cache/
+
+# Data & Large Archives
+*.zip
+!ml/datasets/splits/*.json
+ml/datasets/raw/
+ml/datasets/processed/
+
+# Duplicate Intermediate Checkpoints (final best weights in ml/checkpoints/ are preserved)
+ml/experiments/*/checkpoints/
+
+# Storage & Temporary Database
+backend/storage/uploads/*
+!backend/storage/uploads/.gitkeep
+backend/storage/gradcam/*
+!backend/storage/gradcam/.gitkeep
+backend/storage/reports/*
+!backend/storage/reports/.gitkeep
+backend/*.db
+backend/*.sqlite3
+
+# Node / Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env.local
+frontend/.env.development.local
+frontend/.env.test.local
+frontend/.env.production.local
+.vercel
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS & IDE
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.log
+*.tsbuildinfo
