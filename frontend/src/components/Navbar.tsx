@@ -10,11 +10,8 @@ import {
   History,
   BarChart3,
   Home,
-  Github,
   Menu,
   X,
-  Sparkles,
-  ExternalLink,
 } from "lucide-react";
 import { api, HealthResponse } from "@/lib/api";
 
@@ -107,17 +104,6 @@ export function Navbar() {
             </span>
           </div>
 
-          {/* GitHub Repository Link */}
-          <a
-            href="https://github.com/piy-jpg/QuakeAssessmentNet"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden sm:flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 shadow-2xs transition-all"
-            title="View Source on GitHub"
-          >
-            <Github className="w-4 h-4" />
-          </a>
-
           {/* Primary CTA Button: New Inspection */}
           <Link
             href="/inspections/new"
@@ -174,21 +160,11 @@ export function Navbar() {
             })}
           </div>
 
-          <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs px-2">
-            <div className="flex items-center gap-1.5 text-emerald-700 font-medium">
+          <div className="pt-2.5 border-t border-slate-100 flex items-center justify-center text-xs px-2">
+            <div className="flex items-center gap-1.5 text-emerald-700 font-semibold bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               <span>{health?.device || "Vercel Serverless Intelligence"}</span>
             </div>
-            <a
-              href="https://github.com/piy-jpg/QuakeAssessmentNet"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1 text-slate-500 hover:text-slate-800"
-            >
-              <Github className="w-3.5 h-3.5" />
-              <span>GitHub</span>
-              <ExternalLink className="w-3 h-3" />
-            </a>
           </div>
         </div>
       )}
