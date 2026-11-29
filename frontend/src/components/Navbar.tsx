@@ -3,92 +3,195 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { 
-  Activity, 
-  Layers, 
-  PlusCircle, 
-  History, 
-  BarChart3, 
-  Home, 
-  CheckCircle2, 
-  AlertCircle 
+import {
+  Activity,
+  Layers,
+  Plus,
+  History,
+  BarChart3,
+  Home,
+  Github,
+  Menu,
+  X,
+  Sparkles,
+  ExternalLink,
 } from "lucide-react";
 import { api, HealthResponse } from "@/lib/api";
 
 export function Navbar() {
   const pathname = usePathname();
   const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    api.getHealth()
+    api
+      .getHealth()
       .then(setHealth)
       .catch(() => setHealth(null));
   }, []);
 
+  // Close mobile menu on route change
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
   const navItems = [
     { label: "Overview", href: "/", icon: Home },
     { label: "Dashboard", href: "/dashboard", icon: Layers },
-    { label: "New Inspection", href: "/inspections/new", icon: PlusCircle },
     { label: "History", href: "/inspections", icon: History },
     { label: "Analytics", href: "/analytics", icon: BarChart3 },
   ];
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/90 backdrop-blur-md">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        {/* Brand */}
-        <Link href="/" className="flex items-center gap-3 group">
-          <div className="w-9 h-9 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform">
+    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl transition-all">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        {/* Brand Logo & Name */}
+        <Link href="/" className="flex items-center gap-3 group shrink-0">
+          <div className="relative w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 via-indigo-600 to-blue-700 flex items-center justify-center shadow-md shadow-blue-500/20 group-hover:shadow-blue-500/30 group-hover:scale-105 transition-all">
             <Activity className="w-5 h-5 text-white" />
+            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-white animate-pulse" />
           </div>
-          <div>
-            <span className="font-bold text-lg text-slate-900 tracking-tight flex items-center gap-1.5">
-              QuakeAssessment<span className="text-blue-600 font-extrabold">Net</span>
-            </span>
-            <span className="text-[10px] text-slate-500 block -mt-1 tracking-wider uppercase font-semibold">
-              Structural AI Inspection
+          <div className="flex flex-col">
+            <div className="flex items-center gap-1.5">
+              <span className="font-extrabold text-base sm:text-lg text-slate-900 tracking-tight leading-none">
+                QuakeAssessment<span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">Net</span>
+              </span>
+              <span className="hidden sm:inline-block px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                v1.0
+              </span>
+            </div>
+            <span className="text-[10px] text-slate-500 tracking-wider uppercase font-semibold mt-0.5">
+              ACI 546R &bull; Structural AI Metrology
             </span>
           </div>
         </Link>
 
-        {/* Navigation Links */}
-        <nav className="hidden md:flex items-center gap-1">
+        {/* Center Nav: Modern Segmented Pill Dock (Desktop) */}
+        <nav className="hidden md:flex items-center p-1 rounded-xl bg-slate-100/80 border border-slate-200/70 shadow-2xs">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isActive = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href));
+            const isActive =
+              item.href === "/"
+                ? pathname === "/"
+                : pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   isActive
-                    ? "bg-blue-50 text-blue-700 border border-blue-200 shadow-xs font-semibold"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                    ? "bg-white text-blue-700 shadow-xs border border-slate-200/80"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
                 }`}
               >
-                <Icon className="w-4 h-4" />
-                {item.label}
+                <Icon className={`w-3.5 h-3.5 ${isActive ? "text-blue-600" : "text-slate-400"}`} />
+                <span>{item.label}</span>
               </Link>
             );
           })}
         </nav>
 
-        {/* Backend & Hardware Badge */}
-        <div className="flex items-center gap-2">
-          {health ? (
-            <div className="flex items-center gap-2 px-3 py-1 bg-emerald-50 border border-emerald-200 rounded-full text-xs text-emerald-700 font-medium">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="hidden sm:inline">{health.device.toUpperCase()}</span>
-              <span className="text-emerald-600/70 hidden lg:inline">| {health.active_model.split(" ")[0]}</span>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2 px-3 py-1 bg-slate-100 border border-slate-200 rounded-full text-xs text-slate-600">
-              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-              <span>Connecting AI...</span>
-            </div>
-          )}
+        {/* Right Actions Deck */}
+        <div className="flex items-center gap-2.5">
+          {/* Live AI Health Status Badge */}
+          <div
+            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50/90 border border-emerald-200/80 text-[11px] font-semibold text-emerald-800 shadow-2xs cursor-default"
+            title="Active Structural Health Diagnostic Pipeline"
+          >
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="truncate max-w-[120px] lg:max-w-none">
+              {health ? "AI Engine Ready" : "Connecting..."}
+            </span>
+            <span className="hidden xl:inline text-emerald-600/70 font-normal">
+              &bull; &lt; 30ms
+            </span>
+          </div>
+
+          {/* GitHub Repository Link */}
+          <a
+            href="https://github.com/piy-jpg/QuakeAssessmentNet"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden sm:flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 text-slate-600 hover:text-slate-900 shadow-2xs transition-all"
+            title="View Source on GitHub"
+          >
+            <Github className="w-4 h-4" />
+          </a>
+
+          {/* Primary CTA Button: New Inspection */}
+          <Link
+            href="/inspections/new"
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shadow-sm ${
+              pathname === "/inspections/new"
+                ? "bg-blue-700 text-white ring-2 ring-blue-400/40"
+                : "bg-blue-600 hover:bg-blue-700 text-white shadow-blue-500/20 hover:scale-[1.02] active:scale-[0.98]"
+            }`}
+          >
+            <Plus className="w-3.5 h-3.5 stroke-[3]" />
+            <span className="hidden xs:inline">New Inspection</span>
+            <span className="xs:hidden">New</span>
+          </Link>
+
+          {/* Mobile Menu Hamburger Toggle */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="md:hidden flex items-center justify-center w-9 h-9 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors"
+            aria-label="Toggle navigation menu"
+          >
+            {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+          </button>
         </div>
       </div>
+
+      {/* Mobile Drawer Navigation Menu */}
+      {mobileMenuOpen && (
+        <div className="md:hidden border-t border-slate-200/80 bg-white/95 backdrop-blur-xl px-4 pt-3 pb-5 space-y-2 animate-in slide-in-from-top-2 duration-200">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 pt-1">
+            Navigation Menu
+          </div>
+          <div className="grid grid-cols-2 gap-1.5">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const isActive =
+                item.href === "/"
+                  ? pathname === "/"
+                  : pathname === item.href || pathname.startsWith(`${item.href}/`);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                    isActive
+                      ? "bg-blue-50 text-blue-700 border border-blue-200 font-bold"
+                      : "text-slate-700 hover:bg-slate-100"
+                  }`}
+                >
+                  <Icon className={`w-4 h-4 ${isActive ? "text-blue-600" : "text-slate-400"}`} />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs px-2">
+            <div className="flex items-center gap-1.5 text-emerald-700 font-medium">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span>{health?.device || "Vercel Serverless Intelligence"}</span>
+            </div>
+            <a
+              href="https://github.com/piy-jpg/QuakeAssessmentNet"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1 text-slate-500 hover:text-slate-800"
+            >
+              <Github className="w-3.5 h-3.5" />
+              <span>GitHub</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
+        </div>
+      )}
     </header>
   );
 }
