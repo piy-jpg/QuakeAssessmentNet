@@ -5,17 +5,35 @@ const nextConfig = {
     unoptimized: true,
   },
   async rewrites() {
-    const backendUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
-    return [
+    const rewrites = [
       {
-        source: "/api/:path*",
-        destination: `${backendUrl}/api/:path*`,
+        source: "/storage/uploads/:path*",
+        destination: "/uploads/:path*",
       },
       {
-        source: "/storage/:path*",
-        destination: `${backendUrl}/storage/:path*`,
+        source: "/storage/gradcam/:path*",
+        destination: "/gradcam/:path*",
+      },
+      {
+        source: "/storage/demo_images/:path*",
+        destination: "/demo_images/:path*",
       },
     ];
+
+    if (process.env.NEXT_PUBLIC_API_URL) {
+      rewrites.push(
+        {
+          source: "/api/:path*",
+          destination: `${process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, "")}/api/:path*`,
+        },
+        {
+          source: "/storage/:path*",
+          destination: `${process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, "")}/storage/:path*`,
+        }
+      );
+    }
+
+    return rewrites;
   },
 };
 

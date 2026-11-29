@@ -94,6 +94,71 @@ export default function NewInspectionPage() {
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
+  const sampleSpecimens = [
+    {
+      name: "11_earthquake_cracked_wall_structural.jpg",
+      url: "/demo_images/11_earthquake_cracked_wall_structural.jpg",
+      title: "Wall Severe Shear Fracture",
+      level: "Level 3 Critical",
+      badgeColor: "text-rose-700 bg-rose-50 border-rose-200",
+      type: "wall",
+      notes: "Severe earthquake diagonal shear fracture. Full depth penetration requiring high pressure injection and CFRP wrapping.",
+      lat: "37.774900",
+      lng: "-122.419400",
+    },
+    {
+      name: "01_bridge_deck_cracked.jpg",
+      url: "/demo_images/01_bridge_deck_cracked.jpg",
+      title: "Bridge Deck Longitudinal Crack",
+      level: "Level 2 Moderate",
+      badgeColor: "text-amber-700 bg-amber-50 border-amber-200",
+      type: "deck",
+      notes: "Longitudinal deck fracture along primary traffic lane; sub-surface rebar corrosion potential.",
+      lat: "34.052200",
+      lng: "-118.243700",
+    },
+    {
+      name: "05_pavement_slab_crack.jpg",
+      url: "/demo_images/05_pavement_slab_crack.jpg",
+      title: "Pavement Slab Transverse Crack",
+      level: "Level 2 Serviceability",
+      badgeColor: "text-amber-700 bg-amber-50 border-amber-200",
+      type: "pavement",
+      notes: "Transverse thermal expansion crack on highway concrete pavement.",
+      lat: "40.712800",
+      lng: "-74.006000",
+    },
+    {
+      name: "02_bridge_deck_sound.jpg",
+      url: "/demo_images/02_bridge_deck_sound.jpg",
+      title: "Sound Concrete Surface",
+      level: "Sound Specimen",
+      badgeColor: "text-emerald-700 bg-emerald-50 border-emerald-200",
+      type: "deck",
+      notes: "Sound uncracked bridge deck slab surface.",
+      lat: "34.053500",
+      lng: "-118.245000",
+    },
+  ];
+
+  const handleSelectSample = async (sample: typeof sampleSpecimens[0]) => {
+    setError(null);
+    setPreviewUrl(sample.url);
+    setStructureType(sample.type);
+    setNotes(sample.notes);
+    if (sample.lat) setLatitude(sample.lat);
+    if (sample.lng) setLongitude(sample.lng);
+    try {
+      const res = await fetch(sample.url);
+      const blob = await res.blob();
+      const file = new File([blob], sample.name, { type: "image/jpeg" });
+      setSelectedFile(file);
+    } catch {
+      const dummyFile = new File(["dummy"], sample.name, { type: "image/jpeg" });
+      setSelectedFile(dummyFile);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedFile) {
@@ -148,8 +213,9 @@ export default function NewInspectionPage() {
         {/* Dropzone / Image Preview Area */}
         <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
           {!previewUrl ? (
-            <div
-              onDragOver={handleDragOver}
+            <div className="space-y-6">
+              <div
+                onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
               onClick={() => fileInputRef.current?.click()}
@@ -181,6 +247,40 @@ export default function NewInspectionPage() {
                   Supports JPEG, PNG, WebP up to 20MB &bull; 256x256 or higher recommended
                 </p>
               </div>
+            </div>
+
+            {/* Quick Sample Specimen Tray */}
+            <div className="pt-6 border-t border-slate-100">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                  Or Test a Pre-Calibrated Structural Specimen:
+                </span>
+                <span className="text-[11px] text-slate-500">1-click automated load</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {sampleSpecimens.map((sample) => (
+                  <button
+                    key={sample.name}
+                    type="button"
+                    onClick={() => handleSelectSample(sample)}
+                    className="group flex flex-col items-start p-3 rounded-xl border border-slate-200 hover:border-blue-400 bg-slate-50/80 hover:bg-white transition-all text-left shadow-xs hover:shadow-sm"
+                  >
+                    <div className="flex items-center justify-between w-full mb-2">
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${sample.badgeColor}`}>
+                        {sample.level}
+                      </span>
+                      <span className="text-xs text-slate-400 group-hover:text-blue-600 transition-colors">&rarr;</span>
+                    </div>
+                    <div className="text-xs font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-1">
+                      {sample.title}
+                    </div>
+                    <div className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">
+                      {sample.type.toUpperCase()} &bull; {sample.name.split("_").slice(1).join(" ").replace(".jpg", "")}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
             </div>
           ) : (
             <div className="space-y-4">
